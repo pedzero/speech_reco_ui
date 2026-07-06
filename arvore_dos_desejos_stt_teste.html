@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Teste STT - Árvore dos Desejos</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --text: #f5f5f5;
+      --muted: #a8adb7;
+      --border: #2a2f3a;
+      --accent: #f2c66d;
+      --danger: #ff6b6b;
+      --ok: #7ee787;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(242, 198, 109, 0.12), transparent 32rem),
+        var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    main {
+      width: min(100%, 520px);
+      background: rgba(23, 26, 33, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+    }
+
+    p {
+      margin: 0 0 24px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .mic-button {
+      width: 112px;
+      height: 112px;
+      border-radius: 999px;
+      border: 1px solid rgba(242, 198, 109, 0.35);
+      background: linear-gradient(180deg, #ffd98a, #d89b35);
+      color: #1d1304;
+      display: grid;
+      place-items: center;
+      font-size: 42px;
+      cursor: pointer;
+      margin: 8px auto 20px;
+      box-shadow: 0 0 0 0 rgba(242, 198, 109, 0.42);
+      transition: transform 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .mic-button:hover {
+      transform: translateY(-1px);
+    }
+
+    .mic-button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .mic-button.listening {
+      animation: pulse 1.1s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(242, 198, 109, 0.42); }
+      100% { box-shadow: 0 0 0 22px rgba(242, 198, 109, 0); }
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 130px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #10131a;
+      color: var(--text);
+      padding: 14px 16px;
+      font: inherit;
+      line-height: 1.45;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: rgba(242, 198, 109, 0.8);
+      box-shadow: 0 0 0 4px rgba(242, 198, 109, 0.12);
+    }
+
+    .status {
+      min-height: 24px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .status.ok {
+      color: var(--ok);
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .secondary {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .secondary:hover {
+      border-color: rgba(242, 198, 109, 0.55);
+    }
+
+    .hint {
+      margin-top: 18px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Árvore dos Desejos</h1>
+    <p>Toque no microfone, fale seu desejo e veja o texto reconhecido abaixo.</p>
+
+    <button id="micButton" class="mic-button" type="button" aria-label="Falar desejo">
+      🎙️
+    </button>
+
+    <label for="transcript">Texto reconhecido</label>
+    <textarea id="transcript" placeholder="Seu desejo aparecerá aqui. Você também pode digitar manualmente."></textarea>
+
+    <div id="status" class="status">Pronto para testar.</div>
+
+    <div class="actions">
+      <button id="clearButton" class="secondary" type="button">Limpar</button>
+      <button id="copyButton" class="secondary" type="button">Copiar texto</button>
+    </div>
+
+    <div class="hint">
+      Dica: teste em Chrome/Android ou Chrome desktop. Em alguns navegadores a API de voz pode não estar disponível.
+    </div>
+  </main>
+
+  <script>
+    const micButton = document.getElementById("micButton");
+    const clearButton = document.getElementById("clearButton");
+    const copyButton = document.getElementById("copyButton");
+    const transcriptEl = document.getElementById("transcript");
+    const statusEl = document.getElementById("status");
+
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    let recognition = null;
+    let isListening = false;
+
+    function setStatus(message, type = "") {
+      statusEl.textContent = message;
+      statusEl.className = "status";
+      if (type) statusEl.classList.add(type);
+    }
+
+    function setListening(active) {
+      isListening = active;
+      micButton.classList.toggle("listening", active);
+      micButton.disabled = false;
+    }
+
+    if (!SpeechRecognition) {
+      micButton.disabled = true;
+      setStatus(
+        "Reconhecimento de voz não disponível neste navegador. Use a caixa de texto.",
+        "error"
+      );
+    } else {
+      recognition = new SpeechRecognition();
+      recognition.lang = "pt-BR";
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 3;
+
+      recognition.onstart = () => {
+        setListening(true);
+        setStatus("Escutando... fale seu desejo.");
+      };
+
+      recognition.onresult = (event) => {
+        let interimText = "";
+        let finalText = "";
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const text = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalText += text;
+          } else {
+            interimText += text;
+          }
+        }
+
+        const current = (finalText || interimText).trim();
+        if (current) {
+          transcriptEl.value = current;
+        }
+
+        if (finalText.trim()) {
+          setStatus("Texto reconhecido. Revise antes de enviar.", "ok");
+        }
+      };
+
+      recognition.onerror = (event) => {
+        setListening(false);
+
+        const messages = {
+          "no-speech": "Não detectei fala. Tente novamente mais perto do microfone.",
+          "audio-capture": "Não consegui acessar o microfone.",
+          "not-allowed": "Permissão do microfone negada. Libere o acesso no navegador.",
+          "network": "Falha de rede no reconhecimento de voz.",
+          "aborted": "Reconhecimento interrompido.",
+          "language-not-supported": "Idioma pt-BR não suportado neste navegador."
+        };
+
+        setStatus(
+          messages[event.error] || `Falha no reconhecimento: ${event.error}`,
+          "error"
+        );
+      };
+
+      recognition.onend = () => {
+        setListening(false);
+
+        if (!transcriptEl.value.trim()) {
+          setStatus("Nenhum texto reconhecido. Você pode tentar novamente ou digitar.", "error");
+        }
+      };
+    }
+
+    micButton.addEventListener("click", () => {
+      if (!recognition || isListening) return;
+
+      transcriptEl.value = "";
+      setStatus("Iniciando microfone...");
+      micButton.disabled = true;
+
+      try {
+        recognition.start();
+      } catch (error) {
+        micButton.disabled = false;
+        setStatus("Não foi possível iniciar o reconhecimento. Tente novamente.", "error");
+      }
+    });
+
+    clearButton.addEventListener("click", () => {
+      transcriptEl.value = "";
+      setStatus("Texto limpo. Pronto para testar.");
+    });
+
+    copyButton.addEventListener("click", async () => {
+      const text = transcriptEl.value.trim();
+
+      if (!text) {
+        setStatus("Não há texto para copiar.", "error");
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus("Texto copiado.", "ok");
+      } catch {
+        setStatus("Não foi possível copiar automaticamente.", "error");
+      }
+    });
+  </script>
+</body>
+</html>
