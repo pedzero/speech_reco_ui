@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arvore dos Desejos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="hero-card">
+      <p class="eyebrow">Natal Interativo da Praca</p>
+      <h1>Arvore dos Desejos</h1>
+      <p class="intro">
+        Escreva ou dite uma mensagem. A API decide quando a arvore pode receber um novo pedido,
+        enquanto sua resposta visual local continua sempre disponivel para voce acompanhar as cores.
+      </p>
+
+      <div class="status-strip" id="statusStrip" aria-live="polite">
+        Conectando com a API da cidade...
+      </div>
+    </section>
+
+    <section class="visual-card" aria-live="polite">
+      <p class="eyebrow">Resposta Visual</p>
+      <h2 id="visualTitle">Aguardando seu desejo</h2>
+
+      <div class="visual-stage">
+        <article class="stage-panel remote-panel">
+          <div class="stage-header">
+            <h3>Visao remota</h3>
+            <span class="badge" id="remoteBadge">API</span>
+          </div>
+
+          <div class="result-preview">
+            <div class="preview-glow" id="remoteGlow"></div>
+            <div class="preview-core">
+              <span id="remoteLabel">Sem atualizacao ainda</span>
+            </div>
+          </div>
+
+          <p class="panel-copy" id="remoteStatusText">
+            A arvore real sera atualizada conforme a disponibilidade informada pela API.
+          </p>
+          <p class="countdown" id="remoteCountdown"></p>
+        </article>
+
+        <article class="stage-panel local-panel">
+          <div class="stage-header">
+            <h3>Visao local</h3>
+            <span class="badge badge-soft">Sempre visivel</span>
+          </div>
+
+          <div class="result-preview">
+            <div class="preview-glow" id="localGlow"></div>
+            <div class="preview-core">
+              <span id="localLabel">Sua simulacao aparece aqui</span>
+            </div>
+          </div>
+
+          <p class="panel-copy" id="localStatusText">
+            Mesmo com a arvore bloqueada, voce continua vendo localmente as cores do seu pedido.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="form-card">
+      <form id="wishForm" class="wish-form">
+        <label class="field-label" for="wishInput">Escreva seu desejo de Natal e Ano Novo</label>
+        <textarea
+          id="wishInput"
+          name="wish"
+          rows="5"
+          maxlength="280"
+          placeholder="Ex.: Desejo alegria, prosperidade e paz para todas as familias."
+          required
+        ></textarea>
+
+        <div class="voice-row">
+          <button type="button" class="secondary-button" id="voiceButton">Usar microfone</button>
+          <span class="voice-hint" id="voiceHint">Se preferir, fale sua mensagem em voz alta.</span>
+        </div>
+
+        <div class="actions-row">
+          <button type="submit" class="primary-button" id="submitButton">Enviar para analise</button>
+          <p class="send-hint" id="sendHint">
+            O formulario nunca bloqueia. Quem decide se envia para a arvore e a API.
+          </p>
+        </div>
+      </form>
+    </section>
+
+    <section class="meaning-card">
+      <p class="eyebrow">Explicacao das Cores</p>
+      <h2>Como a mensagem foi interpretada</h2>
+
+      <div class="meaning-grid">
+        <article class="meaning-panel">
+          <h3>Cores identificadas</h3>
+          <div class="chips" id="colorChips"></div>
+        </article>
+
+        <article class="meaning-panel">
+          <h3>Significado para o visitante</h3>
+          <p id="meaningText">Depois do envio, mostramos o que cada cor representa.</p>
+        </article>
+
+        <article class="meaning-panel">
+          <h3>Palavras da frase</h3>
+          <p id="keywordsText">Nenhuma palavra analisada ainda.</p>
+        </article>
+      </div>
+
+      <article class="api-panel">
+        <h3>Contrato inicial da API</h3>
+        <pre id="apiContract"></pre>
+      </article>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
